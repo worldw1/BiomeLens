@@ -8,10 +8,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.*;
 
 public final class BiomeLens implements ClientModInitializer {
-  private static final Config C = new Config("x", "8", "y", "80", "color", "0x89EBDA");
+  private static final Config C = new Config("showDay", "0", "x", "8", "y", "80", "color", "0x89EBDA");
 
   public static int num(String key, int fallback) {
-    return C.number(key, fallback, -16777215, 16777215);
+    return switch (key) {
+      case "showDay" -> C.number(key, fallback, 0, 1);
+      case "x" -> C.number(key, fallback, 0, 16384);
+      case "y" -> C.number(key, fallback, 0, 16384);
+      case "color" -> C.number(key, fallback, 0, 16777215);
+      default -> fallback;
+    };
   }
 
   public void onInitializeClient() {
@@ -34,6 +40,7 @@ public final class BiomeLens implements ClientModInitializer {
                       .unwrapKey()
                       .map(k -> k.identifier().getPath())
                       .orElse("?");
+          if(num("showDay",0)==1) label+="  Day "+p.level().getDayTime()/24000;
           if (!label.isEmpty()) {
             g.fill(x, y, x + mc.font.width(label) + 8, y + 12, 0xb0101724);
             g.drawString(mc.font, label, x + 4, y + 2, color, true);
