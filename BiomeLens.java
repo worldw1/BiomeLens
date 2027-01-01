@@ -11,7 +11,13 @@ public final class BiomeLens implements ClientModInitializer {
   private static final Config C = new Config("showDay", "0", "x", "8", "y", "80", "color", "0x89EBDA");
 
   public static int num(String key, int fallback) {
-    return C.number(key, fallback, -16777215, 16777215);
+    return switch (key) {
+      case "showDay" -> C.number(key, fallback, 0, 1);
+      case "x" -> C.number(key, fallback, 0, 16384);
+      case "y" -> C.number(key, fallback, 0, 16384);
+      case "color" -> C.number(key, fallback, 0, 16777215);
+      default -> fallback;
+    };
   }
 
   public void onInitializeClient() {
